@@ -46,7 +46,7 @@ typedef struct{
     uint32_t ack;
 } rudp_header;
 
-int rudp_encode(const rudp_header *h, uint8_t out[32]);
-int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h);
+int rudp_encode(const rudp_header *h, const uint8_t *payload, uint8_t *out, size_t out_len);
+int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h, uint8_t **payload);
 
 #endif

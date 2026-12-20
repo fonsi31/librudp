@@ -1,1 +1,4 @@
-*.pdf*.o
+*.pdf
+*.o
+Makefile
+test_codec
