@@ -13,31 +13,35 @@ static const uint8_t SID[] = {0x9f, 0x86, 0xd0, 0x81, 0x88, 0x4c, 0x7d,
      0x65, 0x9a, 0x2f, 0xea, 0xa0, 0xc5, 0x5a, 0xd0, 0x15};
 
 void test_roundtrip(rudp_header original){
-    rudp_header copy = original;
+    uint8_t out[64]; //encoded data will be written here
+    //encoding original will leave the struct and payload untouched
+    const uint8_t *payload = "{}";
+    assert(original.payload_len == strlen((const char*) payload));
+    int rce = rudp_encode(&original, payload, out, sizeof out); //rce -> packet size
 
-    uint8_t out[64]; //out for encode
-    //encode original
-    int flag = rudp_encode(&copy, (const uint8_t *)"{}", out, sizeof out);
-    
+    assert(rce == RUDP_HEADER_SIZE + original.payload_len);
+
     //decode original
-    flag = rudp_decode(out, sizeof out, &copy);
-    printf("%d\n", flag);
+    rudp_header header_copy;  
+    const uint8_t *payload_copy = NULL;
+    memset(&header_copy, 0xA5, sizeof header_copy);
+    int rcd = rudp_decode(out, rce, &header_copy, &payload_copy); 
 
-    assert(flag == 0);
+    assert(rcd == SUCCESS); //assert that decode is successful
+    assert(payload_copy ==  out + RUDP_HEADER_SIZE);
+    assert(memcmp(payload_copy, payload, original.payload_len) == 0);
 
-    assert(original.version == copy.version);
-    assert(original.type == copy.type);      
-    assert(original.flags == copy.flags);
-    assert(original.reserved == copy.reserved);
+    assert(original.version == header_copy.version);
+    assert(original.type == header_copy.type);      
+    assert(original.flags == header_copy.flags);
+    assert(original.reserved == header_copy.reserved);
 
-    for (size_t i = 0; i < sizeof(original.session_id); i++){
-        assert(original.session_id[i] == copy.session_id[i]);
-    }
+    assert(memcmp(original.session_id, header_copy.session_id, sizeof original.session_id) == 0);
 
-    assert(original.sender == copy.sender);
-    assert(original.payload_len == copy.payload_len);
-    assert(original.seq == copy.seq);
-    assert(original.ack == copy.ack);
+    assert(original.sender == header_copy.sender);
+    assert(original.payload_len == header_copy.payload_len);
+    assert(original.seq == header_copy.seq);
+    assert(original.ack == header_copy.ack);
 }
 
 void test_python_peer(){
@@ -72,12 +76,12 @@ void test_python_peer(){
     memcpy(h.session_id, SID, sizeof(SID));
 
     //out is where the encoded message is written
-    uint8_t out[32];
+    uint8_t out[64];
 
     //write to out
     size_t rc = rudp_encode(&h, (const uint8_t *)"{}", out, sizeof out);
 
-    assert(rc == HEADER_SIZE + h.payload_len);
+    assert(rc == RUDP_HEADER_SIZE + h.payload_len);
 
     assert(memcmp(out, PY_VECTOR, sizeof(out)) == 0);
 }

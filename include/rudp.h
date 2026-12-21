@@ -3,15 +3,15 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define HEADER_SIZE 32u
-#define VERSION 1
+#define RUDP_HEADER_SIZE 32u
+#define _VERSION 1
 
 typedef enum{
     LOBBY_PRESENCE = 0x01,
     LOBBY_LEAVE,
     LOBBY_START_VOTE,
     LOBBY_START_ACK,
-    HELLO,
+    _HELLO,
     HELLO_ACK,
     SEED_COMMIT,
     SEED_REVEAL,
@@ -26,13 +26,25 @@ typedef enum{
     AGE_END = 0x11,
     SCORE_REPORT = 0x12,
     GAME_END = 0x13,
-    ERROR = 0x14,
+    _ERROR = 0x14,
     PING = 0x15,
     PONG = 0x16,
     DISCONNECT = 0X17,
     DIRECT_MESSAGE = 0x18,
     GROUP_MESSAGE = 0x19
 } MSG_TYPES;
+
+typedef enum{
+    SUCCESS = 0,
+    NULL_ARG = -1,
+    MALFORMED_PKT = -2,
+    BAD_VERSION = -3,
+    INVALID_TYPE = -4,
+    TRUNCATED = -5,
+    OVERSIZED_PKT = -6,
+    EMPTY_PAYLOAD = -7,
+    UNDERSIZED_BUF = -8
+} ERRORS;
 
 typedef struct{
     uint8_t version;
@@ -47,6 +59,6 @@ typedef struct{
 } rudp_header;
 
 int rudp_encode(const rudp_header *h, const uint8_t *payload, uint8_t *out, size_t out_len);
-int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h, uint8_t **payload);
+int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h, const uint8_t **payload);
 
 #endif
