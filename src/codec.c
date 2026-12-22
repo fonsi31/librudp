@@ -59,12 +59,12 @@ int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h, const uint8_t **
     }
 
     temp.version = buf[0];
-    if(h->version != _VERSION){
+    if(temp.version != RUDP_VERSION){
         return BAD_VERSION;
     }
 
-    temp.version = buf[1];
-    if (h->type < LOBBY_PRESENCE || h->type > GROUP_MESSAGE){
+    temp.type = buf[1];
+    if (temp.type < LOBBY_PRESENCE || temp.type > GROUP_MESSAGE){
         return INVALID_TYPE;
     }
 
@@ -101,7 +101,7 @@ int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h, const uint8_t **
     temp.ack = ((uint32_t)first_ack << 16) | second_ack;
 
     *h = temp;
-    *payload = buf + 32;
+    *payload = buf + RUDP_HEADER_SIZE;
 
     return SUCCESS;
 }

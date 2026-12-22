@@ -4,14 +4,14 @@
 #include <stddef.h>
 
 #define RUDP_HEADER_SIZE 32u
-#define _VERSION 1
+#define RUDP_VERSION 1
 
 typedef enum{
     LOBBY_PRESENCE = 0x01,
     LOBBY_LEAVE,
     LOBBY_START_VOTE,
     LOBBY_START_ACK,
-    _HELLO,
+    RUDP_HELLO,
     HELLO_ACK,
     SEED_COMMIT,
     SEED_REVEAL,
@@ -26,7 +26,7 @@ typedef enum{
     AGE_END = 0x11,
     SCORE_REPORT = 0x12,
     GAME_END = 0x13,
-    _ERROR = 0x14,
+    RUDP_ERROR = 0x14,
     PING = 0x15,
     PONG = 0x16,
     DISCONNECT = 0X17,
