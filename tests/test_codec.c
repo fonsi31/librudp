@@ -46,6 +46,7 @@ void test_roundtrip(rudp_header original){
 
 void test_python_peer_decode(){
     rudp_header h; //decoded data will be written here
+    memset(&h, 0xA5, sizeof h);
     const uint8_t *payload;
     int rc = rudp_decode(PY_VECTOR, sizeof PY_VECTOR, &h, &payload);
 
@@ -58,11 +59,12 @@ void test_python_peer_decode(){
 
     assert(memcmp(h.session_id, SID, sizeof(SID)) == 0);
     assert(h.sender == 0x1234);
+    assert(h.payload_len == strlen((const char*)"{}"));
     assert(h.seq == 0x01020304);
     assert(h.ack == 0xA1B2C3D4);
     assert(h.flags == 0x01);
     assert(payload == PY_VECTOR + RUDP_HEADER_SIZE);
-    assert(memcmp(payload, PY_VECTOR + RUDP_HEADER_SIZE, h.payload_len) == 0);
+    assert(memcmp(payload, (const uint8_t*)"{}", h.payload_len) == 0);
 }
 
 void test_python_peer_encode(){
@@ -98,7 +100,7 @@ int main(){
     }
     rudp_header orig_header;
     orig_header.version = 0x01;
-    orig_header.type = RUDP_HELLO;
+    orig_header.type = 0x01;
     orig_header.flags = 0x84;
     orig_header.reserved = 0x07;
     memcpy(orig_header.session_id, session_id, sizeof(session_id));
