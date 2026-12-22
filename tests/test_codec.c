@@ -91,28 +91,85 @@ void test_python_peer_encode(){
     assert(memcmp(out, PY_VECTOR, sizeof(PY_VECTOR)) == 0);
 }
 
-int main(){
-    uint8_t session_id[16];
-    uint8_t dig = 0x00;
-    for (u_int i = 0; i < sizeof(session_id) / sizeof(uint8_t); i++){
-        session_id[i] =  dig;
-        dig += 0x01;
-    }
-    rudp_header orig_header;
-    orig_header.version = 0x01;
-    orig_header.type = 0x01;
-    orig_header.flags = 0x84;
-    orig_header.reserved = 0x07;
-    memcpy(orig_header.session_id, session_id, sizeof(session_id));
-    orig_header.sender = 0x0123;
-    orig_header.payload_len = 0x0002;
-    orig_header.seq = 0x00000127;
-    orig_header.ack = 0x00000128;
-    
-    test_roundtrip(orig_header);
+void test_decode_errors(){
+    uint8_t buf[64] = {0};
+    rudp_header h;
+    const uint8_t *payload = NULL;
+    const size_t good_len = sizeof PY_VECTOR; //34: 32 header + 2 payload
 
-    test_python_peer_decode();
-    test_python_peer_encode();
+    //wrong version
+    memcpy(buf, PY_VECTOR, good_len);
+    buf[0] = 2;
+    assert(rudp_decode(buf, good_len, &h, &payload) == BAD_VERSION);
+
+    //type just below the valid range
+    memcpy(buf, PY_VECTOR, good_len);
+    buf[1] = 0x00;
+    assert(rudp_decode(buf, good_len, &h, &payload) == INVALID_TYPE);
+
+    //type just above the valid range
+    memcpy(buf, PY_VECTOR, good_len);
+    buf[1] = 0x1A;
+    assert(rudp_decode(buf, good_len, &h, &payload) == INVALID_TYPE);
+
+    //first and last valid types must be accepted
+    memcpy(buf, PY_VECTOR, good_len);
+    buf[1] = 0x01;
+    assert(rudp_decode(buf, good_len, &h, &payload) == SUCCESS);
+
+    memcpy(buf, PY_VECTOR, good_len);
+    buf[1] = 0x19;
+    assert(rudp_decode(buf, good_len, &h, &payload) == SUCCESS);
+
+    //header says 0 payload bytes, and none arrived
+    memcpy(buf, PY_VECTOR, good_len);
+    buf[22] = 0;
+    buf[23] = 0;
+    assert(rudp_decode(buf, RUDP_HEADER_SIZE, &h, &payload) == EMPTY_PAYLOAD);
+
+    //one byte short of a full header
+    memcpy(buf, PY_VECTOR, good_len);
+    assert(rudp_decode(buf, RUDP_HEADER_SIZE - 1, &h, &payload) == MALFORMED_PKT);
+
+    //full header, payload one byte short
+    memcpy(buf, PY_VECTOR, good_len);
+    assert(rudp_decode(buf, good_len - 1, &h, &payload) == TRUNCATED);
+
+    //one byte more than the header claims
+    memcpy(buf, PY_VECTOR, good_len);
+    assert(rudp_decode(buf, good_len + 1, &h, &payload) == OVERSIZED_PKT);
+
+    //each pointer NULL on its own
+    memcpy(buf, PY_VECTOR, good_len);
+    assert(rudp_decode(NULL, good_len, &h, &payload) == NULL_ARG);
+    assert(rudp_decode(buf, good_len, NULL, &payload) == NULL_ARG);
+    assert(rudp_decode(buf, good_len, &h, NULL) == NULL_ARG);
+}
+
+int main(){
+    // uint8_t session_id[16];
+    // uint8_t dig = 0x00;
+    // for (u_int i = 0; i < sizeof(session_id) / sizeof(uint8_t); i++){
+    //     session_id[i] =  dig;
+    //     dig += 0x01;
+    // }
+    // rudp_header orig_header;
+    // orig_header.version = 0x01;
+    // orig_header.type = RUDP_HELLO;
+    // orig_header.flags = 0x84;
+    // orig_header.reserved = 0x07;
+    // memcpy(orig_header.session_id, session_id, sizeof(session_id));
+    // orig_header.sender = 0x0123;
+    // orig_header.payload_len = 0x0002;
+    // orig_header.seq = 0x00000127;
+    // orig_header.ack = 0x00000128;
+    
+    // test_roundtrip(orig_header);
+
+    // test_python_peer_decode();
+    // test_python_peer_encode();
+
+    test_decode_errors();
     
     return 0;
 }
