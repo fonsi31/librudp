@@ -1,8 +1,14 @@
-.PHONY: test clean
+.PHONY: test clean fuzz
 CFLAGS = -Wall -Wextra -Werror -fsanitize=address,undefined
 
 test: test_codec
 	./test_codec
+
+fuzz: fuzz_decode
+	./fuzz_decode -max_total_time=60
+
+fuzz_decode: src/codec.c tests/fuzz_decode.c include/rudp.h
+	clang -g -fsanitize=fuzzer,address,undefined -Iinclude src/codec.c tests/fuzz_decode.c -o fuzz_decode
 
 test_codec: src/codec.c tests/test_codec.c include/rudp.h
 	gcc $(CFLAGS) -Iinclude src/codec.c tests/test_codec.c -o test_codec

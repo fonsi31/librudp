@@ -83,12 +83,12 @@ int rudp_decode(const uint8_t *buf, size_t len, rudp_header *h, const uint8_t **
     temp.payload_len = payload_len;
 
     //less arrived of what was expected
-    if(RUDP_HEADER_SIZE + payload_len > len){
+    if(len < RUDP_HEADER_SIZE + payload_len){
         return TRUNCATED;
     }
 
     //more arrived of what was expected
-    if (RUDP_HEADER_SIZE + payload_len < len){
+    if (len > RUDP_HEADER_SIZE + payload_len){
         return OVERSIZED_PKT;
     }
 

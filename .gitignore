@@ -1,3 +1,5 @@
 *.pdf
 *.o
 test_codec
+/fuzz_decode
+crash-*

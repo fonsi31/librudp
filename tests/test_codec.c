@@ -147,27 +147,27 @@ void test_decode_errors(){
 }
 
 int main(){
-    // uint8_t session_id[16];
-    // uint8_t dig = 0x00;
-    // for (u_int i = 0; i < sizeof(session_id) / sizeof(uint8_t); i++){
-    //     session_id[i] =  dig;
-    //     dig += 0x01;
-    // }
-    // rudp_header orig_header;
-    // orig_header.version = 0x01;
-    // orig_header.type = RUDP_HELLO;
-    // orig_header.flags = 0x84;
-    // orig_header.reserved = 0x07;
-    // memcpy(orig_header.session_id, session_id, sizeof(session_id));
-    // orig_header.sender = 0x0123;
-    // orig_header.payload_len = 0x0002;
-    // orig_header.seq = 0x00000127;
-    // orig_header.ack = 0x00000128;
+    uint8_t session_id[16];
+    uint8_t dig = 0x00;
+    for (u_int i = 0; i < sizeof(session_id) / sizeof(uint8_t); i++){
+        session_id[i] =  dig;
+        dig += 0x01;
+    }
+    rudp_header orig_header;
+    orig_header.version = 0x01;
+    orig_header.type = RUDP_HELLO;
+    orig_header.flags = 0x84;
+    orig_header.reserved = 0x07;
+    memcpy(orig_header.session_id, session_id, sizeof(session_id));
+    orig_header.sender = 0x0123;
+    orig_header.payload_len = 0x0002;
+    orig_header.seq = 0x00000127;
+    orig_header.ack = 0x00000128;
     
-    // test_roundtrip(orig_header);
+    test_roundtrip(orig_header);
 
-    // test_python_peer_decode();
-    // test_python_peer_encode();
+    test_python_peer_decode();
+    test_python_peer_encode();
 
     test_decode_errors();
     
