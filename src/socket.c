@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <stdint.h>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <rudp.h>
 
 #define PORT 7777
 
@@ -39,7 +41,23 @@ int main(){
         exit(1);
     }
 
+    rudp_header h;
+    memset(&h, 0xA5, sizeof h);
+    const uint8_t* payload;
+    int rc = rudp_decode(buffer, n, &h, &payload);
     printf("received %d bytes\n", n);
+    if(rc != SUCCESS){
+        printf("error code: %d\n", rc);
+    }
+    else{
+        printf("type: %u\n", h.type);
+        printf("sender: %u\n", h.sender);
+        printf("payload length: %u\n", h.payload_len);
+        printf("seq: %u\n", h.seq);
+        printf("ack: %u\n", h.ack);
+        printf("payload: %.*s\n", h.payload_len, (const char*)payload);
+    }
+    
 
     return 0;
-}
+}   

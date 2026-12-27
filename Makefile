@@ -16,8 +16,8 @@ fuzz_decode: src/codec.c tests/fuzz_decode.c include/rudp.h
 test_codec: src/codec.c tests/test_codec.c include/rudp.h
 	gcc $(CFLAGS) -Iinclude src/codec.c tests/test_codec.c -o test_codec
 
-socket_test: src/socket.c
-	gcc $(CFLAGS) src/socket.c -o socket_test
+socket_test: src/codec.c src/socket.c include/rudp.h
+	gcc $(CFLAGS) -Iinclude src/codec.c src/socket.c -o socket_test
 
 gen_vector: tools/gen_vector.py
 	PYTHONPATH=/mnt/c/dev/7wd python3 tools/gen_vector.py
