@@ -141,9 +141,11 @@ int main(){
         //50 ms max
         int p = poll(&pfd, 1, 50);
         if(p > 0){ //receive the packet
-            if(POLLIN & pfd.revents){ //if pollin bit is on in revents
-                socklen_t len = sizeof(gen_sock_addr);
-                int n = recvfrom(listenfd, buffer, sizeof(buffer), 0, (struct sockaddr*)&gen_sock_addr, &len);
+            if(POLLIN & pfd.revents){ //if pollin bit is on in revents 
+                struct sockaddr_in sender_addr;
+                memset(&sender_addr, 0x00, sizeof sender_addr);
+                socklen_t len = sizeof(sender_addr);
+                int n = recvfrom(listenfd, buffer, sizeof(buffer), 0, (struct sockaddr*)&sender_addr, &len);
                 if(n < 0){
                     perror("recvfrom");
                     exit(1);
@@ -153,7 +155,7 @@ int main(){
                 memset(&h, 0xA5, sizeof h);
                 const uint8_t* payload;
                 int rc = rudp_decode(buffer, n, &h, &payload);
-                printf("received %d bytes\n", n);
+                printf("received %d bytes from %s:%u\n", n, inet_ntoa(sender_addr.sin_addr), ntohs(sender_addr.sin_port));
                 if(rc != SUCCESS){
                     printf("error code: %d\n", rc);
                 }
